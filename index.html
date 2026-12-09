@@ -3,173 +3,284 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ff135777 的专属画廊</title>
+    <title>我的个人主页</title>
     <style>
-        /* 基础设置：深色渐变背景，干净的无衬线字体 */
-        body {
+        /* ================= 全局样式 ================= */
+        * {
             margin: 0;
             padding: 0;
-            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
-            color: #e2e8f0;
-            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
-            min-height: 100vh;
+            box-sizing: border-box;
         }
 
-        /* 顶部导航栏：毛玻璃效果 */
-        header {
-            padding: 20px 50px;
+        body {
+            font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+            background: #f9fafc;
             display: flex;
-            justify-content: space-between;
+            flex-direction: column;
             align-items: center;
-            background: rgba(15, 23, 42, 0.6);
-            backdrop-filter: blur(10px);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-        header h1 {
-            margin: 0;
-            font-size: 24px;
-            font-weight: 600;
-            background: linear-gradient(to right, #38bdf8, #818cf8);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        /* 主体内容区域居中 */
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 40px 20px;
-        }
-
-        .intro {
-            text-align: center;
-            margin-bottom: 40px;
-        }
-        
-        .intro p {
-            font-size: 16px;
-            color: #94a3b8;
-            letter-spacing: 1px;
-        }
-
-        /* 照片网格布局：自动适应屏幕大小 */
-        .gallery {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 25px;
-        }
-
-        /* 单张照片的容器：控制悬停动画 */
-        .gallery-item {
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
             position: relative;
-            border-radius: 16px;
-            overflow: hidden;
-            background: #1e293b;
-            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            cursor: pointer;
-            aspect-ratio: 4 / 3; /* 强制统一图片比例 */
         }
 
-        /* 鼠标悬停时的特效：微微上浮并加深阴影 */
-        .gallery-item:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 20px 40px -10px rgba(56, 189, 248, 0.3);
-        }
-
-        /* 图片本身设置：填满容器，鼠标放上去微微放大 */
-        .gallery-item img {
+        /* 背景柔和光晕 */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
             width: 100%;
             height: 100%;
-            object-fit: cover;
-            transition: transform 0.5s ease;
+            background: radial-gradient(circle at 20% 30%, rgba(230, 240, 250, 0.6) 0%, transparent 60%),
+                        radial-gradient(circle at 90% 70%, rgba(220, 235, 245, 0.5) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
         }
 
-        .gallery-item:hover img {
+        .container {
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        /* ================= 顶部标题与音乐播放器 ================= */
+        .header-section {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        h1 {
+            font-weight: 400;
+            font-size: 2.2rem;
+            letter-spacing: 1px;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+            font-weight: 300;
+        }
+
+        /* 音乐播放卡片 */
+        .audio-card {
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            background: #ffffff;
+            border-radius: 50px;
+            padding: 0.6rem 1.2rem 0.6rem 0.8rem;
+            box-shadow: 0 10px 24px -8px rgba(0, 20, 30, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .audio-info {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .audio-icon {
+            font-size: 1.4rem;
+            background: #eef4fa;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .audio-title {
+            font-weight: 500;
+            color: #2c3e50;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        .audio-meta {
+            font-size: 0.75rem;
+            color: #95a5a6;
+            text-align: left;
+        }
+
+        .play-btn {
+            background: #2c3e50;
+            color: #fff;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.15s;
+            white-space: nowrap;
+        }
+
+        .play-btn:hover {
+            background: #1a252f;
             transform: scale(1.05);
         }
 
-        /* 图片上的遮罩层（悬停显示文字用） */
-        .overlay {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            padding: 30px 20px 20px;
-            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
-            opacity: 0;
-            transition: opacity 0.3s ease;
+        .play-btn.playing {
+            background: #e67e22;
         }
 
-        .gallery-item:hover .overlay {
-            opacity: 1;
+        /* ================= 照片网格 ================= */
+        .photo-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem 1.8rem;
+            padding: 0.5rem;
         }
 
-        .overlay span {
-            color: #fff;
-            font-size: 18px;
+        .photo-card {
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 12px 28px -8px rgba(0, 20, 30, 0.15), 0 4px 12px -2px rgba(0, 0, 0, 0.05);
+            padding: 0.9rem 0.9rem 1.2rem 0.9rem;
+            transition: transform 0.25s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 280px;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .photo-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 22px 36px -12px rgba(0, 30, 40, 0.25), 0 8px 18px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        .img-wrapper {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            overflow: hidden;
+            border-radius: 14px;
+            background: #f1f5f9;
+            margin-bottom: 0.9rem;
+        }
+
+        .img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+
+        .photo-card:hover .img-wrapper img {
+            transform: scale(1.05);
+        }
+
+        .caption {
+            font-size: 1.05rem;
+            color: #34495e;
             font-weight: 500;
+            text-align: center;
+            word-break: break-word;
         }
 
-        /* 页脚 */
-        footer {
-            text-align: center;
-            padding: 40px 0;
-            color: #64748b;
-            font-size: 14px;
+        /* 手机端适配 */
+        @media (max-width: 640px) {
+            h1 { font-size: 1.8rem; }
+            .photo-card { width: 100%; max-width: 360px; }
+            .photo-grid { gap: 1.5rem; }
+            .audio-card { width: 100%; max-width: 360px; justify-content: space-between; }
         }
     </style>
 </head>
 <body>
 
-    <header>
-        <h1>My Portfolio</h1>
-    </header>
-
     <div class="container">
-        <div class="intro">
-            <p>欢迎来到我的个人空间 · 记录生活中的美好瞬间</p>
+        <!-- 头部与音乐播放器 -->
+        <div class="header-section">
+            <h1>📷 我的个人主页</h1>
+            <div class="subtitle">照片与音乐</div>
+
+            <!-- 音乐播放卡片 -->
+            <div class="audio-card">
+                <div class="audio-info">
+                    <span class="audio-icon">🎧</span>
+                    <div>
+                        <div class="audio-title">背景音乐</div>
+                        <div class="audio-meta">点击右侧按钮播放</div>
+                    </div>
+                </div>
+                <button id="playBtn" class="play-btn" aria-label="播放/暂停">▶ 播放</button>
+                <!-- 这里的 src 直接写你的 mp3 文件名 -->
+                <audio id="myAudio" src="memetygiveyou.mp3" preload="metadata"></audio>
+            </div>
         </div>
 
-        <!-- 画廊网格开始 -->
-        <div class="gallery">
-            
-            <div class="gallery-item">
-                <img src="1.jpg" alt="照片 1" loading="lazy">
-                <div class="overlay"><span>光影 01</span></div>
+        <!-- 照片墙 -->
+        <div class="photo-grid">
+            <!-- 照片 1 -->
+            <div class="photo-card">
+                <div class="img-wrapper">
+                    <img src="1.jpg" alt="照片1">
+                </div>
+                <div class="caption">照片 1</div>
             </div>
 
-            <div class="gallery-item">
-                <img src="2.jpg" alt="照片 2" loading="lazy">
-                <div class="overlay"><span>光影 02</span></div>
+            <!-- 照片 2 -->
+            <div class="photo-card">
+                <div class="img-wrapper">
+                    <img src="2.jpg" alt="照片2">
+                </div>
+                <div class="caption">照片 2</div>
             </div>
 
-            <div class="gallery-item">
-                <img src="3.jpg" alt="照片 3" loading="lazy">
-                <div class="overlay"><span>光影 03</span></div>
+            <!-- 照片 3 -->
+            <div class="photo-card">
+                <div class="img-wrapper">
+                    <img src="3.jpg" alt="照片3">
+                </div>
+                <div class="caption">照片 3</div>
             </div>
 
-            <div class="gallery-item">
-                <img src="4.jpg" alt="照片 4" loading="lazy">
-                <div class="overlay"><span>光影 04</span></div>
+            <!-- 照片 4 -->
+            <div class="photo-card">
+                <div class="img-wrapper">
+                    <img src="4.jpg" alt="照片4">
+                </div>
+                <div class="caption">照片 4</div>
             </div>
 
-            <div class="gallery-item">
-                <img src="5.jpg" alt="照片 5" loading="lazy">
-                <div class="overlay"><span>光影 05</span></div>
+            <!-- 照片 5 -->
+            <div class="photo-card">
+                <div class="img-wrapper">
+                    <img src="5.jpg" alt="照片5">
+                </div>
+                <div class="caption">照片 5</div>
             </div>
-
         </div>
-        <!-- 画廊网格结束 -->
     </div>
 
-    <footer>
-        &copy; 2024 Ff135777. Powered by GitHub Pages.
-    </footer>
+    <!-- 音乐播放控制逻辑 -->
+    <script>
+        const audio = document.getElementById('myAudio');
+        const btn = document.getElementById('playBtn');
 
+        btn.addEventListener('click', () => {
+            if (audio.paused) {
+                audio.play();
+                btn.textContent = '⏸ 暂停';
+                btn.classList.add('playing');
+            } else {
+                audio.pause();
+                btn.textContent = '▶ 播放';
+                btn.classList.remove('playing');
+            }
+        });
+
+        // 播放结束后恢复按钮状态
+        audio.addEventListener('ended', () => {
+            btn.textContent = '▶ 播放';
+            btn.classList.remove('playing');
+        });
+    </script>
 </body>
 </html>
