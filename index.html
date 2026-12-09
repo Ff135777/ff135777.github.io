@@ -3,77 +3,110 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>我的个人主页</title>
+    <title>✨ 梦幻小屋 ✨</title>
     <style>
-        /* ================= 全局样式 ================= */
+        /* ================= 全局与背景 ================= */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            user-select: none; /* 防止拖动时选中文字 */
         }
 
         body {
             font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
-            background: #f9fafc;
+            background-color: #f3e8ff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
             display: flex;
             flex-direction: column;
             align-items: center;
-            min-height: 100vh;
             padding: 2rem 1.5rem;
-            position: relative;
+            cursor: crosshair; /* 改变鼠标指针样式 */
         }
 
-        /* 背景柔和光晕 */
-        body::before {
-            content: "";
+        /* 动态极光背景 */
+        .bg-blobs {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: radial-gradient(circle at 20% 30%, rgba(230, 240, 250, 0.6) 0%, transparent 60%),
-                        radial-gradient(circle at 90% 70%, rgba(220, 235, 245, 0.5) 0%, transparent 50%);
-            pointer-events: none;
             z-index: -1;
+            overflow: hidden;
+            filter: blur(80px);
         }
 
-        .container {
-            max-width: 1200px;
-            width: 100%;
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: float 10s infinite alternate ease-in-out;
         }
 
-        /* ================= 顶部标题与音乐播放器 ================= */
+        .blob-1 { width: 400px; height: 400px; background: #ffb8b8; top: -10%; left: -10%; }
+        .blob-2 { width: 350px; height: 350px; background: #b8e1ff; bottom: -10%; right: -10%; animation-delay: -2s; }
+        .blob-3 { width: 300px; height: 300px; background: #d4b8ff; top: 40%; left: 60%; animation-delay: -4s; }
+        .blob-4 { width: 250px; height: 250px; background: #b8ffd4; top: 70%; left: 10%; animation-delay: -6s; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(50px, 50px) scale(1.2); }
+        }
+
+        /* ================= 歌词与顶部 ================= */
         .header-section {
             text-align: center;
-            margin-bottom: 2.5rem;
+            margin-bottom: 2rem;
+            z-index: 10;
         }
 
-        h1 {
-            font-weight: 400;
-            font-size: 2.2rem;
-            letter-spacing: 1px;
-            color: #2c3e50;
-            margin-bottom: 0.5rem;
-        }
-
-        .subtitle {
-            color: #7f8c8d;
-            font-size: 1rem;
+        /* 彩虹流光歌词 */
+        .lyrics-container {
+            height: 60px;
             margin-bottom: 1.5rem;
-            font-weight: 300;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
-        /* 音乐播放卡片 */
+        .lyrics-text {
+            font-size: 1.5rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            /* 彩虹渐变文字 */
+            background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3, #1dd1a1, #ff6b6b);
+            background-size: 300% 100%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: flow 4s linear infinite;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        @keyframes flow {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        /* 音乐播放器卡片 */
         .audio-card {
             display: inline-flex;
             align-items: center;
             justify-content: space-between;
             gap: 1rem;
-            background: #ffffff;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             border-radius: 50px;
-            padding: 0.6rem 1.2rem 0.6rem 0.8rem;
-            box-shadow: 0 10px 24px -8px rgba(0, 20, 30, 0.15);
+            padding: 0.6rem 1.2rem;
+            box-shadow: 0 10px 30px -10px rgba(180, 150, 200, 0.4);
             border: 1px solid rgba(255, 255, 255, 0.8);
+            transition: transform 0.3s ease;
+        }
+        
+        .audio-card:hover {
+            transform: translateY(-3px);
         }
 
         .audio-info {
@@ -82,49 +115,52 @@
             gap: 0.8rem;
         }
 
-        .audio-icon {
-            font-size: 1.4rem;
-            background: #eef4fa;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
+        /* 音波跳动的动画 */
+        .waves {
             display: flex;
             align-items: center;
-            justify-content: center;
+            gap: 3px;
+            height: 20px;
+        }
+        
+        .wave {
+            width: 3px;
+            height: 100%;
+            background: #a29bfe;
+            border-radius: 3px;
+            transition: all 0.3s ease;
         }
 
-        .audio-title {
-            font-weight: 500;
-            color: #2c3e50;
-            text-align: left;
-            font-size: 0.95rem;
+        /* 播放时才有的跳动效果 */
+        .playing .wave {
+            animation: bounce 1s infinite ease-in-out;
         }
+        .playing .wave:nth-child(1) { animation-delay: 0.1s; background: #ff7675; }
+        .playing .wave:nth-child(2) { animation-delay: 0.2s; background: #74b9ff; }
+        .playing .wave:nth-child(3) { animation-delay: 0.3s; background: #55efc4; }
+        .playing .wave:nth-child(4) { animation-delay: 0.4s; background: #ffeaa7; }
 
-        .audio-meta {
-            font-size: 0.75rem;
-            color: #95a5a6;
-            text-align: left;
+        @keyframes bounce {
+            0%, 100% { height: 4px; }
+            50% { height: 20px; }
         }
 
         .play-btn {
-            background: #2c3e50;
+            background: linear-gradient(135deg, #a29bfe, #81ecec);
             color: #fff;
             border: none;
-            padding: 0.5rem 1.2rem;
+            padding: 0.6rem 1.5rem;
             border-radius: 30px;
-            font-size: 0.9rem;
+            font-size: 0.95rem;
+            font-weight: bold;
             cursor: pointer;
-            transition: background 0.2s, transform 0.15s;
-            white-space: nowrap;
+            box-shadow: 0 4px 15px rgba(162, 155, 254, 0.4);
+            transition: all 0.3s ease;
         }
 
         .play-btn:hover {
-            background: #1a252f;
+            box-shadow: 0 6px 20px rgba(162, 155, 254, 0.6);
             transform: scale(1.05);
-        }
-
-        .play-btn.playing {
-            background: #e67e22;
         }
 
         /* ================= 照片网格 ================= */
@@ -133,34 +169,38 @@
             flex-wrap: wrap;
             justify-content: center;
             gap: 2rem 1.8rem;
-            padding: 0.5rem;
+            max-width: 1200px;
+            width: 100%;
+            z-index: 10;
         }
 
         .photo-card {
-            background: #ffffff;
-            border-radius: 20px;
-            box-shadow: 0 12px 28px -8px rgba(0, 20, 30, 0.15), 0 4px 12px -2px rgba(0, 0, 0, 0.05);
-            padding: 0.9rem 0.9rem 1.2rem 0.9rem;
-            transition: transform 0.25s ease, box-shadow 0.3s ease;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 24px;
+            padding: 0.8rem 0.8rem 1.2rem 0.8rem;
+            box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.05), 0 5px 15px rgba(0,0,0,0.03);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             width: 280px;
-            border: 1px solid rgba(255, 255, 255, 0.6);
+            cursor: pointer;
         }
 
+        /* 3D悬浮效果 */
         .photo-card:hover {
-            transform: translateY(-6px);
-            box-shadow: 0 22px 36px -12px rgba(0, 30, 40, 0.25), 0 8px 18px -6px rgba(0, 0, 0, 0.1);
+            transform: translateY(-10px) scale(1.02) rotateX(5deg) rotateY(5deg);
+            box-shadow: -10px 20px 40px -5px rgba(180, 150, 200, 0.3), 10px 10px 20px rgba(0,0,0,0.05);
+            background: rgba(255, 255, 255, 0.7);
         }
 
         .img-wrapper {
             width: 100%;
             aspect-ratio: 4 / 3;
             overflow: hidden;
-            border-radius: 14px;
+            border-radius: 16px;
             background: #f1f5f9;
-            margin-bottom: 0.9rem;
+            position: relative;
         }
 
         .img-wrapper img {
@@ -168,119 +208,255 @@
             height: 100%;
             object-fit: cover;
             display: block;
-            transition: transform 0.3s ease;
+            transition: transform 0.5s ease;
         }
 
         .photo-card:hover .img-wrapper img {
-            transform: scale(1.05);
+            transform: scale(1.1);
         }
 
-        .caption {
-            font-size: 1.05rem;
-            color: #34495e;
-            font-weight: 500;
-            text-align: center;
-            word-break: break-word;
+        /* ================= 灯箱（点击放大） ================= */
+        .lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(20, 20, 30, 0.8);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .lightbox.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .lightbox img {
+            max-width: 90vw;
+            max-height: 90vh;
+            border-radius: 12px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transform: scale(0.9);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .lightbox.active img {
+            transform: scale(1);
+        }
+
+        /* ================= 鼠标爱心轨迹 ================= */
+        .heart-trail {
+            position: fixed;
+            pointer-events: none;
+            font-size: 1.2rem;
+            animation: fadeOut 1s ease-out forwards;
+            z-index: 9999;
+        }
+
+        @keyframes fadeOut {
+            0% { opacity: 1; transform: translate(var(--x), var(--y)) scale(1) rotate(0deg); }
+            100% { opacity: 0; transform: translate(calc(var(--x) * 2), calc(var(--y) * 2)) scale(0) rotate(45deg); }
         }
 
         /* 手机端适配 */
         @media (max-width: 640px) {
-            h1 { font-size: 1.8rem; }
+            .lyrics-text { font-size: 1.2rem; }
             .photo-card { width: 100%; max-width: 360px; }
-            .photo-grid { gap: 1.5rem; }
-            .audio-card { width: 100%; max-width: 360px; justify-content: space-between; }
+            .audio-card { width: 100%; max-width: 340px; }
         }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        <!-- 头部与音乐播放器 -->
-        <div class="header-section">
-            <h1>📷 我的个人主页</h1>
-            <div class="subtitle">照片与音乐</div>
+    <!-- 动态极光背景 -->
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+        <div class="blob blob-4"></div>
+    </div>
 
-            <!-- 音乐播放卡片 -->
-            <div class="audio-card">
-                <div class="audio-info">
-                    <span class="audio-icon">🎧</span>
-                    <div>
-                        <div class="audio-title">背景音乐</div>
-                        <div class="audio-meta">点击右侧按钮播放</div>
-                    </div>
-                </div>
-                <button id="playBtn" class="play-btn" aria-label="播放/暂停">▶ 播放</button>
-                <!-- 这里的 src 直接写你的 mp3 文件名 -->
-                <audio id="myAudio" src="memetygiveyou.mp3" preload="metadata"></audio>
-            </div>
+    <!-- 头部：歌词与播放器 -->
+    <div class="header-section">
+        <!-- 歌词显示区 -->
+        <div class="lyrics-container">
+            <div class="lyrics-text" id="lyricsDisplay">✨ 点击播放，让心情去旅行 ✨</div>
         </div>
 
-        <!-- 照片墙 -->
-        <div class="photo-grid">
-            <!-- 照片 1 -->
-            <div class="photo-card">
-                <div class="img-wrapper">
-                    <img src="1.jpg" alt="照片1">
+        <!-- 音乐卡片 -->
+        <div class="audio-card" id="audioCard">
+            <div class="audio-info">
+                <div class="waves">
+                    <div class="wave"></div><div class="wave"></div>
+                    <div class="wave"></div><div class="wave"></div>
                 </div>
-                <div class="caption">照片 1</div>
+                <span style="color:#6c5ce7; font-weight:bold; font-size:0.9rem;">memetygiveyou</span>
             </div>
-
-            <!-- 照片 2 -->
-            <div class="photo-card">
-                <div class="img-wrapper">
-                    <img src="2.jpg" alt="照片2">
-                </div>
-                <div class="caption">照片 2</div>
-            </div>
-
-            <!-- 照片 3 -->
-            <div class="photo-card">
-                <div class="img-wrapper">
-                    <img src="3.jpg" alt="照片3">
-                </div>
-                <div class="caption">照片 3</div>
-            </div>
-
-            <!-- 照片 4 -->
-            <div class="photo-card">
-                <div class="img-wrapper">
-                    <img src="4.jpg" alt="照片4">
-                </div>
-                <div class="caption">照片 4</div>
-            </div>
-
-            <!-- 照片 5 -->
-            <div class="photo-card">
-                <div class="img-wrapper">
-                    <img src="5.jpg" alt="照片5">
-                </div>
-                <div class="caption">照片 5</div>
-            </div>
+            <button id="playBtn" class="play-btn">▶ 播放</button>
+            <!-- 音频源 -->
+            <audio id="myAudio" src="memetygiveyou.mp3" preload="metadata"></audio>
         </div>
     </div>
 
-    <!-- 音乐播放控制逻辑 -->
+    <!-- 照片墙 -->
+    <div class="photo-grid">
+        <div class="photo-card">
+            <div class="img-wrapper"><img src="1.jpg" alt="照片1"></div>
+        </div>
+        <div class="photo-card">
+            <div class="img-wrapper"><img src="2.jpg" alt="照片2"></div>
+        </div>
+        <div class="photo-card">
+            <div class="img-wrapper"><img src="3.jpg" alt="照片3"></div>
+        </div>
+        <div class="photo-card">
+            <div class="img-wrapper"><img src="4.jpg" alt="照片4"></div>
+        </div>
+        <div class="photo-card">
+            <div class="img-wrapper"><img src="5.jpg" alt="照片5"></div>
+        </div>
+    </div>
+
+    <!-- 全屏灯箱（隐藏状态） -->
+    <div class="lightbox" id="lightbox">
+        <img id="lightboxImg" src="" alt="放大图片">
+    </div>
+
     <script>
+        /* ================= 1. 音乐与歌词逻辑 ================= */
         const audio = document.getElementById('myAudio');
         const btn = document.getElementById('playBtn');
+        const audioCard = document.getElementById('audioCard');
+        const lyricsDisplay = document.getElementById('lyricsDisplay');
+
+        // 预设的治愈系歌词/句子（你可以随意修改）
+        const lyricsList = [
+            "✨ 点击播放，让心情去旅行 ✨",
+            "🌙 夜色温柔，星光闪烁 🌙",
+            "🌸 生活明朗，万物可爱 🌸",
+            "☁️ 慢慢走，沿途有风景 ☁️",
+            "💖 所有的烦恼，都随风飘散 💖",
+            "🌊 听见海浪，看见晴天 🌊"
+        ];
+        let lyricIndex = 0;
+        let lyricInterval = null;
+
+        function changeLyric() {
+            // 淡出
+            lyricsDisplay.style.opacity = 0;
+            lyricsDisplay.style.transform = "translateY(-10px)";
+            
+            setTimeout(() => {
+                lyricIndex = (lyricIndex + 1) % lyricsList.length;
+                lyricsDisplay.textContent = lyricsList[lyricIndex];
+                // 淡入
+                lyricsDisplay.style.opacity = 1;
+                lyricsDisplay.style.transform = "translateY(0)";
+            }, 400);
+        }
 
         btn.addEventListener('click', () => {
             if (audio.paused) {
                 audio.play();
                 btn.textContent = '⏸ 暂停';
-                btn.classList.add('playing');
+                audioCard.classList.add('playing');
+                // 开始轮播歌词
+                lyricInterval = setInterval(changeLyric, 3000);
             } else {
                 audio.pause();
                 btn.textContent = '▶ 播放';
-                btn.classList.remove('playing');
+                audioCard.classList.remove('playing');
+                // 停止轮播
+                clearInterval(lyricInterval);
             }
         });
 
-        // 播放结束后恢复按钮状态
         audio.addEventListener('ended', () => {
             btn.textContent = '▶ 播放';
-            btn.classList.remove('playing');
+            audioCard.classList.remove('playing');
+            clearInterval(lyricInterval);
         });
+
+        /* ================= 2. 图片点击放大逻辑 ================= */
+        const photoCards = document.querySelectorAll('.photo-card');
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightboxImg');
+
+        photoCards.forEach(card => {
+            card.addEventListener('click', (e) => {
+                // 获取卡片里的图片源
+                const imgSrc = card.querySelector('img').src;
+                lightboxImg.src = imgSrc;
+                lightbox.classList.add('active');
+            });
+        });
+
+        // 点击遮罩层关闭图片
+        lightbox.addEventListener('click', () => {
+            lightbox.classList.remove('active');
+        });
+
+        /* ================= 3. 鼠标爱心轨迹逻辑 ================= */
+        let lastTime = 0;
+        const colors = ['#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3', '#1dd1a1'];
+        
+        // 监听鼠标移动 (移动端不受影响)
+        document.addEventListener('mousemove', (e) => {
+            const now = Date.now();
+            // 节流：每 40 毫秒生成一个爱心，防止卡顿
+            if (now - lastTime > 40) {
+                createHeart(e.pageX, e.pageY);
+                lastTime = now;
+            }
+        });
+
+        // 监听手机端触摸滑动
+        document.addEventListener('touchmove', (e) => {
+            const now = Date.now();
+            if (now - lastTime > 60) {
+                const touch = e.touches[0];
+                createHeart(touch.pageX, touch.pageY);
+                lastTime = now;
+            }
+        }, { passive: true });
+
+        function createHeart(x, y) {
+            const heart = document.createElement('div');
+            heart.className = 'heart-trail';
+            
+            // 随机选择图案组合
+            const icons = ['❤️', '✨', '💖', '🌸', '⭐'];
+            heart.textContent = icons[Math.floor(Math.random() * icons.length)];
+            
+            // 随机大小
+            const size = Math.random() * 0.8 + 0.6;
+            heart.style.fontSize = `${size}rem`;
+            
+            // 定位到鼠标位置
+            heart.style.left = `${x}px`;
+            heart.style.top = `${y}px`;
+
+            // 随机偏移方向 (-50 到 50 像素)
+            const randomX = (Math.random() - 0.5) * 80;
+            const randomY = (Math.random() - 0.5) * 80;
+            heart.style.setProperty('--x', `${randomX}px`);
+            heart.style.setProperty('--y', `${randomY}px`);
+
+            document.body.appendChild(heart);
+
+            // 动画结束后移除 DOM 节点，避免内存泄漏
+            setTimeout(() => {
+                heart.remove();
+            }, 1000);
+        }
     </script>
 </body>
 </html>
