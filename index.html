@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>✨ 梦幻小屋 ✨</title>
+    <title>✨ 梦幻云端小屋 ✨</title>
+    <!-- 引入 Supabase 库 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         /* ================= 全局与背景 ================= */
         * {
@@ -163,6 +165,40 @@
             transform: scale(1.05);
         }
 
+        /* ================= 上传区域 ================= */
+        #drop-zone {
+            width: 100%;
+            max-width: 600px;
+            height: 150px;
+            border: 3px dashed rgba(162, 155, 254, 0.6);
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: #6c5ce7;
+            font-size: 1.1rem;
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin-bottom: 2rem;
+            z-index: 10;
+        }
+        #drop-zone.dragover {
+            background: rgba(255, 255, 255, 0.8);
+            border-color: #a29bfe;
+            transform: scale(1.02);
+        }
+        #loading-text {
+            display: none;
+            color: #6c5ce7;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            z-index: 10;
+        }
+
         /* ================= 照片网格 ================= */
         .photo-grid {
             display: flex;
@@ -185,6 +221,7 @@
             transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             width: 280px;
             cursor: pointer;
+            position: relative; /* 为了定位删除按钮 */
         }
 
         /* 3D悬浮效果 */
@@ -213,6 +250,29 @@
 
         .photo-card:hover .img-wrapper img {
             transform: scale(1.1);
+        }
+
+        /* 删除按钮 */
+        .delete-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 107, 107, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            display: none;
+            font-size: 16px;
+            line-height: 32px;
+            text-align: center;
+            z-index: 20;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .photo-card:hover .delete-btn {
+            display: block;
         }
 
         /* ================= 灯箱（点击放大） ================= */
@@ -271,6 +331,7 @@
             .lyrics-text { font-size: 1.2rem; }
             .photo-card { width: 100%; max-width: 360px; }
             .audio-card { width: 100%; max-width: 340px; }
+            #drop-zone { height: 120px; font-size: 1rem; }
         }
     </style>
 </head>
@@ -301,29 +362,20 @@
                 <span style="color:#6c5ce7; font-weight:bold; font-size:0.9rem;">memetygiveyou</span>
             </div>
             <button id="playBtn" class="play-btn">▶ 播放</button>
-            <!-- 音频源 -->
+            <!-- 音频源（请确保与 HTML 同目录） -->
             <audio id="myAudio" src="memetygiveyou.mp3" preload="auto"></audio>
         </div>
     </div>
 
-    <!-- 照片墙 -->
-    <div class="photo-grid">
-        <div class="photo-card">
-            <div class="img-wrapper"><img src="1.jpg" alt="照片1"></div>
-        </div>
-        <div class="photo-card">
-            <div class="img-wrapper"><img src="2.jpg" alt="照片2"></div>
-        </div>
-        <div class="photo-card">
-            <div class="img-wrapper"><img src="3.jpg" alt="照片3"></div>
-        </div>
-        <div class="photo-card">
-            <div class="img-wrapper"><img src="4.jpg" alt="照片4"></div>
-        </div>
-        <div class="photo-card">
-            <div class="img-wrapper"><img src="5.jpg" alt="照片5"></div>
-        </div>
+    <!-- 拖拽上传区 -->
+    <div id="drop-zone">
+        将图片拖到此处，或点击上传到云端 🚀
+        <input type="file" id="file-input" accept="image/*" multiple style="display: none;">
     </div>
+    <div id="loading-text">✨ 正在施展魔法上传中... ✨</div>
+
+    <!-- 照片墙（由 JS 动态渲染） -->
+    <div class="photo-grid" id="gallery"></div>
 
     <!-- 全屏灯箱（隐藏状态） -->
     <div class="lightbox" id="lightbox">
@@ -337,7 +389,6 @@
         const audioCard = document.getElementById('audioCard');
         const lyricsDisplay = document.getElementById('lyricsDisplay');
 
-        // 预设的治愈系歌词/句子（你可以随意修改）
         const lyricsList = [
             "✨ 点击播放，让心情去旅行 ✨",
             "🌙 夜色温柔，星光闪烁 🌙",
@@ -350,48 +401,37 @@
         let lyricInterval = null;
 
         function changeLyric() {
-            // 淡出
             lyricsDisplay.style.opacity = 0;
             lyricsDisplay.style.transform = "translateY(-10px)";
-            
             setTimeout(() => {
                 lyricIndex = (lyricIndex + 1) % lyricsList.length;
                 lyricsDisplay.textContent = lyricsList[lyricIndex];
-                // 淡入
                 lyricsDisplay.style.opacity = 1;
                 lyricsDisplay.style.transform = "translateY(0)";
             }, 400);
         }
 
-        // 【新增】监听音频加载失败报错
         audio.addEventListener('error', (e) => {
             console.error('音频加载失败:', audio.error);
             let msg = "音频加载失败！\n";
-            if (audio.error.code === 1) msg += "原因：加载被中断。";
-            if (audio.error.code === 2) msg += "原因：网络错误。";
-            if (audio.error.code === 3) msg += "原因：音频解码失败（可能是文件损坏或格式不支持）。";
             if (audio.error.code === 4) msg += "原因：找不到文件（请确保 memetygiveyou.mp3 与 html 在同一文件夹，且后缀名无拼写错误）。";
             alert(msg);
         });
 
         btn.addEventListener('click', () => {
             if (audio.paused) {
-                // 【修改】处理播放失败的 Promise
                 audio.play().then(() => {
                     btn.textContent = '⏸ 暂停';
                     audioCard.classList.add('playing');
-                    // 【修复】防止多次点击导致定时器重叠加快
                     clearInterval(lyricInterval); 
                     lyricInterval = setInterval(changeLyric, 3000);
                 }).catch(error => {
-                    console.error("播放失败详情：", error);
-                    alert("播放失败，原因：" + error.message + "\n\n提示：如果是在微信/QQ中打开，请点击右上角选择【在浏览器中打开】。");
+                    alert("播放失败，请检查音频文件。");
                 });
             } else {
                 audio.pause();
                 btn.textContent = '▶ 播放';
                 audioCard.classList.remove('playing');
-                // 停止轮播
                 clearInterval(lyricInterval);
             }
         });
@@ -402,27 +442,8 @@
             clearInterval(lyricInterval);
         });
 
-        /* ================= 2. 图片点击放大逻辑 ================= */
-        const photoCards = document.querySelectorAll('.photo-card');
-        const lightbox = document.getElementById('lightbox');
-        const lightboxImg = document.getElementById('lightboxImg');
-
-        photoCards.forEach(card => {
-            card.addEventListener('click', (e) => {
-                const imgSrc = card.querySelector('img').src;
-                lightboxImg.src = imgSrc;
-                lightbox.classList.add('active');
-            });
-        });
-
-        lightbox.addEventListener('click', () => {
-            lightbox.classList.remove('active');
-        });
-
-        /* ================= 3. 鼠标爱心轨迹逻辑 ================= */
+        /* ================= 2. 鼠标爱心轨迹逻辑 ================= */
         let lastTime = 0;
-        const colors = ['#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3', '#1dd1a1'];
-        
         document.addEventListener('mousemove', (e) => {
             const now = Date.now();
             if (now - lastTime > 40) {
@@ -430,7 +451,6 @@
                 lastTime = now;
             }
         });
-
         document.addEventListener('touchmove', (e) => {
             const now = Date.now();
             if (now - lastTime > 60) {
@@ -456,6 +476,148 @@
             document.body.appendChild(heart);
             setTimeout(() => { heart.remove(); }, 1000);
         }
+
+        /* ================= 3. Supabase 云端图库逻辑 ================= */
+        // ⚠️ 配置信息（已填好）
+        const SUPABASE_URL = 'https://nenwfedssbpiupewhnvx.supabase.co'; 
+        const SUPABASE_KEY = 'sb_publishable_zVXBfsKdnhwAAZQnQLE_fQ_tBd8UMHR'; 
+        const BUCKET_NAME = 'images';
+
+        const { createClient } = supabase;
+        const supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const gallery = document.getElementById('gallery');
+        const loadingText = document.getElementById('loading-text');
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightboxImg');
+
+        // 拖拽事件
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('dragover');
+        });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) {
+                handleFiles(e.dataTransfer.files);
+            }
+        });
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFiles(e.target.files);
+                fileInput.value = ''; 
+            }
+        });
+
+        // 上传文件
+        async function handleFiles(files) {
+            loadingText.style.display = 'block';
+            
+            for (const file of files) {
+                if (!file.type.startsWith('image/')) continue;
+
+                const fileExt = file.name.split('.').pop();
+                const fileName = `${Date.now()}_${Math.random().toString(36).substring(2)}.${fileExt}`;
+
+                const { data, error } = await supabaseClient.storage
+                    .from(BUCKET_NAME)
+                    .upload(fileName, file);
+
+                if (error) {
+                    console.error('上传失败:', error.message);
+                    alert('上传失败，请确认 Supabase 配置和权限是否正确。');
+                }
+            }
+
+            loadingText.style.display = 'none';
+            fetchImages(); // 刷新列表
+        }
+
+        // 获取图片列表并渲染
+        async function fetchImages() {
+            const { data, error } = await supabaseClient.storage
+                .from(BUCKET_NAME)
+                .list('', {
+                    limit: 100,
+                    sortBy: { column: 'created_at', order: 'desc' }
+                });
+
+            if (error) {
+                console.error('获取列表失败:', error.message);
+                return;
+            }
+
+            gallery.innerHTML = ''; 
+
+            data.forEach(file => {
+                if (file.name === '.emptyFolderPlaceholder') return;
+
+                const { data: publicUrlData } = supabaseClient.storage
+                    .from(BUCKET_NAME)
+                    .getPublicUrl(file.name);
+
+                // 创建卡片
+                const card = document.createElement('div');
+                card.className = 'photo-card';
+                
+                // 创建图片包裹区
+                const imgWrapper = document.createElement('div');
+                imgWrapper.className = 'img-wrapper';
+
+                const img = document.createElement('img');
+                img.src = publicUrlData.publicUrl;
+                img.loading = 'lazy';
+
+                // 点击放大
+                imgWrapper.addEventListener('click', () => {
+                    lightboxImg.src = img.src;
+                    lightbox.classList.add('active');
+                });
+
+                // 删除按钮
+                const delBtn = document.createElement('button');
+                delBtn.className = 'delete-btn';
+                delBtn.innerHTML = '✖';
+                delBtn.onclick = (e) => {
+                    e.stopPropagation(); // 防止触发灯箱
+                    deleteImage(file.name);
+                };
+
+                imgWrapper.appendChild(img);
+                card.appendChild(imgWrapper);
+                card.appendChild(delBtn);
+                gallery.appendChild(card);
+            });
+        }
+
+        // 删除图片
+        async function deleteImage(fileName) {
+            if (!confirm('确定要删除这张照片吗？')) return;
+            const { error } = await supabaseClient.storage
+                .from(BUCKET_NAME)
+                .remove([fileName]);
+
+            if (error) {
+                alert('删除失败：' + error.message);
+            } else {
+                fetchImages(); // 刷新
+            }
+        }
+
+        // 灯箱点击关闭
+        lightbox.addEventListener('click', () => {
+            lightbox.classList.remove('active');
+        });
+
+        // 页面加载时立刻拉取云端图片
+        fetchImages();
     </script>
 </body>
 </html>
