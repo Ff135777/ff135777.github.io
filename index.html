@@ -165,7 +165,7 @@
             transform: scale(1.05);
         }
 
-        /* ================= 上传区域 ================= */
+        /* ================= 拖拽上传区 ================= */
         #drop-zone {
             width: 100%;
             max-width: 600px;
@@ -478,7 +478,6 @@
         }
 
         /* ================= 3. Supabase 云端图库逻辑 ================= */
-        // ⚠️ 配置信息（已填好）
         const SUPABASE_URL = 'https://nenwfedssbpiupewhnvx.supabase.co'; 
         const SUPABASE_KEY = 'sb_publishable_zVXBfsKdnhwAAZQnQLE_fQ_tBd8UMHR'; 
         const BUCKET_NAME = 'images';
@@ -493,7 +492,7 @@
         const lightbox = document.getElementById('lightbox');
         const lightboxImg = document.getElementById('lightboxImg');
 
-        // 拖拽事件
+        // 拖拽和点击上传事件
         dropZone.addEventListener('click', () => fileInput.click());
         dropZone.addEventListener('dragover', (e) => {
             e.preventDefault();
@@ -516,7 +515,7 @@
             }
         });
 
-        // 上传文件
+        // 上传文件到云端
         async function handleFiles(files) {
             loadingText.style.display = 'block';
             
@@ -537,10 +536,10 @@
             }
 
             loadingText.style.display = 'none';
-            fetchImages(); // 刷新列表
+            fetchImages(); // 上传成功后立刻刷新照片墙
         }
 
-        // 获取图片列表并渲染
+        // 从云端获取所有照片并展示（别人打开链接看到的就是这里拉取的图）
         async function fetchImages() {
             const { data, error } = await supabaseClient.storage
                 .from(BUCKET_NAME)
@@ -559,15 +558,14 @@
             data.forEach(file => {
                 if (file.name === '.emptyFolderPlaceholder') return;
 
+                // 获取图片的公开网络 URL
                 const { data: publicUrlData } = supabaseClient.storage
                     .from(BUCKET_NAME)
                     .getPublicUrl(file.name);
 
-                // 创建卡片
                 const card = document.createElement('div');
                 card.className = 'photo-card';
                 
-                // 创建图片包裹区
                 const imgWrapper = document.createElement('div');
                 imgWrapper.className = 'img-wrapper';
 
@@ -586,7 +584,7 @@
                 delBtn.className = 'delete-btn';
                 delBtn.innerHTML = '✖';
                 delBtn.onclick = (e) => {
-                    e.stopPropagation(); // 防止触发灯箱
+                    e.stopPropagation();
                     deleteImage(file.name);
                 };
 
@@ -597,7 +595,7 @@
             });
         }
 
-        // 删除图片
+        // 删除图片功能
         async function deleteImage(fileName) {
             if (!confirm('确定要删除这张照片吗？')) return;
             const { error } = await supabaseClient.storage
@@ -607,7 +605,7 @@
             if (error) {
                 alert('删除失败：' + error.message);
             } else {
-                fetchImages(); // 刷新
+                fetchImages(); // 刷新列表
             }
         }
 
@@ -616,7 +614,7 @@
             lightbox.classList.remove('active');
         });
 
-        // 页面加载时立刻拉取云端图片
+        // ⭐️ 最重要的一行：页面一加载，立刻去云端拉取所有照片！
         fetchImages();
     </script>
 </body>
