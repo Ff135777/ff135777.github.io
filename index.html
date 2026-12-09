@@ -1,1 +1,175 @@
-<h1>Hello World</h1>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ff135777 的专属画廊</title>
+    <style>
+        /* 基础设置：深色渐变背景，干净的无衬线字体 */
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            color: #e2e8f0;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            min-height: 100vh;
+        }
+
+        /* 顶部导航栏：毛玻璃效果 */
+        header {
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 600;
+            background: linear-gradient(to right, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* 主体内容区域居中 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .intro {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .intro p {
+            font-size: 16px;
+            color: #94a3b8;
+            letter-spacing: 1px;
+        }
+
+        /* 照片网格布局：自动适应屏幕大小 */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        /* 单张照片的容器：控制悬停动画 */
+        .gallery-item {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #1e293b;
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            aspect-ratio: 4 / 3; /* 强制统一图片比例 */
+        }
+
+        /* 鼠标悬停时的特效：微微上浮并加深阴影 */
+        .gallery-item:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px -10px rgba(56, 189, 248, 0.3);
+        }
+
+        /* 图片本身设置：填满容器，鼠标放上去微微放大 */
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.05);
+        }
+
+        /* 图片上的遮罩层（悬停显示文字用） */
+        .overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 30px 20px 20px;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .gallery-item:hover .overlay {
+            opacity: 1;
+        }
+
+        .overlay span {
+            color: #fff;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        /* 页脚 */
+        footer {
+            text-align: center;
+            padding: 40px 0;
+            color: #64748b;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>My Portfolio</h1>
+    </header>
+
+    <div class="container">
+        <div class="intro">
+            <p>欢迎来到我的个人空间 · 记录生活中的美好瞬间</p>
+        </div>
+
+        <!-- 画廊网格开始 -->
+        <div class="gallery">
+            
+            <div class="gallery-item">
+                <img src="1.jpg" alt="照片 1" loading="lazy">
+                <div class="overlay"><span>光影 01</span></div>
+            </div>
+
+            <div class="gallery-item">
+                <img src="2.jpg" alt="照片 2" loading="lazy">
+                <div class="overlay"><span>光影 02</span></div>
+            </div>
+
+            <div class="gallery-item">
+                <img src="3.jpg" alt="照片 3" loading="lazy">
+                <div class="overlay"><span>光影 03</span></div>
+            </div>
+
+            <div class="gallery-item">
+                <img src="4.jpg" alt="照片 4" loading="lazy">
+                <div class="overlay"><span>光影 04</span></div>
+            </div>
+
+            <div class="gallery-item">
+                <img src="5.jpg" alt="照片 5" loading="lazy">
+                <div class="overlay"><span>光影 05</span></div>
+            </div>
+
+        </div>
+        <!-- 画廊网格结束 -->
+    </div>
+
+    <footer>
+        &copy; 2024 Ff135777. Powered by GitHub Pages.
+    </footer>
+
+</body>
+</html>
