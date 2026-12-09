@@ -302,7 +302,7 @@
             </div>
             <button id="playBtn" class="play-btn">▶ 播放</button>
             <!-- 音频源 -->
-            <audio id="myAudio" src="memetygiveyou.mp3" preload="metadata"></audio>
+            <audio id="myAudio" src="memetygiveyou.mp3" preload="auto"></audio>
         </div>
     </div>
 
@@ -363,13 +363,30 @@
             }, 400);
         }
 
+        // 【新增】监听音频加载失败报错
+        audio.addEventListener('error', (e) => {
+            console.error('音频加载失败:', audio.error);
+            let msg = "音频加载失败！\n";
+            if (audio.error.code === 1) msg += "原因：加载被中断。";
+            if (audio.error.code === 2) msg += "原因：网络错误。";
+            if (audio.error.code === 3) msg += "原因：音频解码失败（可能是文件损坏或格式不支持）。";
+            if (audio.error.code === 4) msg += "原因：找不到文件（请确保 memetygiveyou.mp3 与 html 在同一文件夹，且后缀名无拼写错误）。";
+            alert(msg);
+        });
+
         btn.addEventListener('click', () => {
             if (audio.paused) {
-                audio.play();
-                btn.textContent = '⏸ 暂停';
-                audioCard.classList.add('playing');
-                // 开始轮播歌词
-                lyricInterval = setInterval(changeLyric, 3000);
+                // 【修改】处理播放失败的 Promise
+                audio.play().then(() => {
+                    btn.textContent = '⏸ 暂停';
+                    audioCard.classList.add('playing');
+                    // 【修复】防止多次点击导致定时器重叠加快
+                    clearInterval(lyricInterval); 
+                    lyricInterval = setInterval(changeLyric, 3000);
+                }).catch(error => {
+                    console.error("播放失败详情：", error);
+                    alert("播放失败，原因：" + error.message + "\n\n提示：如果是在微信/QQ中打开，请点击右上角选择【在浏览器中打开】。");
+                });
             } else {
                 audio.pause();
                 btn.textContent = '▶ 播放';
@@ -392,14 +409,12 @@
 
         photoCards.forEach(card => {
             card.addEventListener('click', (e) => {
-                // 获取卡片里的图片源
                 const imgSrc = card.querySelector('img').src;
                 lightboxImg.src = imgSrc;
                 lightbox.classList.add('active');
             });
         });
 
-        // 点击遮罩层关闭图片
         lightbox.addEventListener('click', () => {
             lightbox.classList.remove('active');
         });
@@ -408,17 +423,14 @@
         let lastTime = 0;
         const colors = ['#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3', '#1dd1a1'];
         
-        // 监听鼠标移动 (移动端不受影响)
         document.addEventListener('mousemove', (e) => {
             const now = Date.now();
-            // 节流：每 40 毫秒生成一个爱心，防止卡顿
             if (now - lastTime > 40) {
                 createHeart(e.pageX, e.pageY);
                 lastTime = now;
             }
         });
 
-        // 监听手机端触摸滑动
         document.addEventListener('touchmove', (e) => {
             const now = Date.now();
             if (now - lastTime > 60) {
@@ -431,31 +443,18 @@
         function createHeart(x, y) {
             const heart = document.createElement('div');
             heart.className = 'heart-trail';
-            
-            // 随机选择图案组合
             const icons = ['❤️', '✨', '💖', '🌸', '⭐'];
             heart.textContent = icons[Math.floor(Math.random() * icons.length)];
-            
-            // 随机大小
             const size = Math.random() * 0.8 + 0.6;
             heart.style.fontSize = `${size}rem`;
-            
-            // 定位到鼠标位置
             heart.style.left = `${x}px`;
             heart.style.top = `${y}px`;
-
-            // 随机偏移方向 (-50 到 50 像素)
             const randomX = (Math.random() - 0.5) * 80;
             const randomY = (Math.random() - 0.5) * 80;
             heart.style.setProperty('--x', `${randomX}px`);
             heart.style.setProperty('--y', `${randomY}px`);
-
             document.body.appendChild(heart);
-
-            // 动画结束后移除 DOM 节点，避免内存泄漏
-            setTimeout(() => {
-                heart.remove();
-            }, 1000);
+            setTimeout(() => { heart.remove(); }, 1000);
         }
     </script>
 </body>
