@@ -6,7 +6,7 @@
 <meta name="description" content="基于双向 LSTM 的中文网络评论情感分类在线体验：输入评论，本地浏览器即可判断积极或消极情感。">
 <meta name="theme-color" content="#f5f7fb">
 <title>网络评论情感分析 · BiLSTM 在线体验</title>
-<!--__ANALYTICS__-->
+
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231c3558'/%3E%3Cpath d='M16 22a4 4 0 0 1 4-4h24a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H30l-9 7v-7h-1a4 4 0 0 1-4-4z' fill='%23fff'/%3E%3Ccircle cx='25' cy='30' r='2.6' fill='%231c3558'/%3E%3Ccircle cx='32' cy='30' r='2.6' fill='%231c3558'/%3E%3Ccircle cx='39' cy='30' r='2.6' fill='%231c3558'/%3E%3C/svg%3E">
 <style>
 :root {
@@ -728,138 +728,106 @@ kbd {
 }
 
 /* ---------------- 背景音乐按钮 ---------------- */
-.music-btn {
-  position: relative;
+.music-fab {
+  position: fixed;
+  right: 26px;
+  bottom: 26px;
+  z-index: 60;
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   padding: 8px 16px 8px 9px;
-  border: 0;
   border-radius: 999px;
-  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 52%, #db2777 100%);
-  color: #fff;
-  font-size: 14px;
+  border: 1px solid rgba(23, 42, 70, 0.10);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  color: var(--ink-soft);
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.02em;
-  line-height: 1;
-  white-space: nowrap;
-  cursor: pointer;
-  box-shadow: 0 14px 28px -12px rgba(124, 58, 237, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease, opacity 0.25s ease;
+  letter-spacing: 0.01em;
+  box-shadow: 0 14px 34px -18px rgba(15, 35, 70, 0.45);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
-.music-btn::before {
-  content: "";
-  position: absolute;
-  inset: -3px;
-  border-radius: inherit;
-  border: 2px solid rgba(124, 58, 237, 0.45);
-  animation: musicRing 2.2s ease-out infinite;
-  pointer-events: none;
-}
-.music-btn:hover { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 18px 34px -12px rgba(124, 58, 237, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
-.music-btn:active { transform: translateY(0); }
-.music-btn:focus-visible { outline: 3px solid rgba(37, 99, 235, 0.45); outline-offset: 3px; }
+.music-fab:hover { transform: translateY(-2px); border-color: #b9c8dc; box-shadow: 0 18px 40px -18px rgba(15, 35, 70, 0.55); }
+.music-fab:active { transform: translateY(0); }
+.music-fab:focus-visible { outline: 3px solid rgba(37, 99, 235, 0.35); outline-offset: 2px; }
 
 .music-disc {
   position: relative;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   flex: 0 0 auto;
   border-radius: 50%;
   display: grid;
   place-items: center;
   color: #fff;
-  background: rgba(255, 255, 255, 0.22);
-  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.5);
+  background: linear-gradient(145deg, #1c3558, #0f213a);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.14), 0 6px 14px -8px rgba(15, 35, 70, 0.6);
+  transition: background 0.25s ease;
 }
 .music-disc::after {
   content: "";
   position: absolute;
   inset: 4px;
   border-radius: 50%;
-  border: 1px dashed rgba(255, 255, 255, 0.65);
+  border: 1px dashed rgba(255, 255, 255, 0.34);
   pointer-events: none;
 }
 .music-icon { position: relative; z-index: 1; display: block; }
 .music-icon.pause { display: none; }
+.music-fab.playing .music-icon.note { display: none; }
+.music-fab.playing .music-icon.pause { display: block; }
+.music-fab.playing .music-disc { background: linear-gradient(145deg, #0e8f62, #155e75); }
+.music-fab.playing .music-disc::after { animation: discSpin 4.5s linear infinite; }
 
-.music-eq { display: inline-flex; align-items: flex-end; gap: 3px; height: 14px; }
-.music-eq i { display: block; width: 3px; height: 5px; border-radius: 2px; background: #fff; opacity: 0.92; transform-origin: bottom; }
-.music-eq i:nth-child(2) { height: 9px; }
-.music-eq i:nth-child(3) { height: 6px; }
-
-.music-btn.playing {
-  background: linear-gradient(135deg, #0e8f62 0%, #0d9488 52%, #2563eb 100%);
-  box-shadow: 0 14px 28px -12px rgba(14, 143, 98, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+.music-fab.playing {
+  background: #fff;
+  color: var(--ink);
+  border-color: rgba(14, 143, 98, 0.38);
 }
-.music-btn.playing::before { border-color: rgba(14, 143, 98, 0.45); }
-.music-btn.playing .music-icon.note { display: none; }
-.music-btn.playing .music-icon.pause { display: block; }
-.music-btn.playing .music-disc::after { animation: discSpin 4.5s linear infinite; }
-.music-btn.playing .music-eq i { animation: eqBounce 0.9s ease-in-out infinite; }
-.music-btn.playing .music-eq i:nth-child(2) { animation-delay: 0.18s; }
-.music-btn.playing .music-eq i:nth-child(3) { animation-delay: 0.36s; }
-
-.music-btn.music-error { background: linear-gradient(135deg, #d97706, #b45309); }
-.music-btn.music-error::before { border-color: rgba(217, 119, 6, 0.45); }
-
-.music-fab {
-  position: fixed;
-  right: 24px;
-  bottom: 24px;
-  z-index: 70;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(14px) scale(0.96);
+.music-fab.playing::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 2px solid rgba(14, 143, 98, 0.38);
+  animation: musicPulse 1.9s ease-out infinite;
   pointer-events: none;
-  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
-  box-shadow: 0 18px 36px -12px rgba(124, 58, 237, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
-.music-fab.is-visible { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
-.music-fab.is-visible:hover { transform: translateY(-2px); }
+.music-fab.music-error { color: #9a5b12; border-color: #f7e8d2; background: #fffaf2; }
+.music-fab.music-error .music-disc { background: linear-gradient(145deg, #c98426, #9a6416); }
 
 @keyframes discSpin { to { transform: rotate(360deg); } }
-@keyframes musicRing {
-  0% { opacity: 0.75; transform: scale(1); }
-  100% { opacity: 0; transform: scale(1.16); }
-}
-@keyframes eqBounce {
-  0%, 100% { transform: scaleY(0.55); }
-  50% { transform: scaleY(1.6); }
+@keyframes musicPulse {
+  0% { opacity: 0.65; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.2); }
 }
 
 .music-tip {
   position: fixed;
-  top: 18px;
-  left: 50%;
-  z-index: 80;
-  max-width: min(380px, calc(100vw - 32px));
-  padding: 10px 16px;
+  right: 26px;
+  bottom: 86px;
+  z-index: 60;
+  max-width: min(330px, calc(100vw - 40px));
+  padding: 10px 14px;
   border-radius: 12px;
   background: #1c2f4d;
   color: #fff;
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.7;
-  text-align: center;
   box-shadow: 0 16px 36px -16px rgba(15, 35, 70, 0.6);
   opacity: 0;
-  transform: translate(-50%, -10px);
+  transform: translateY(6px);
   pointer-events: none;
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
-.music-tip.show { opacity: 1; transform: translate(-50%, 0); }
+.music-tip.show { opacity: 1; transform: translateY(0); }
 
 @media (max-width: 640px) {
-  .topbar { flex-wrap: wrap; row-gap: 10px; }
-  .music-top { padding: 7px 13px 7px 8px; font-size: 13px; gap: 7px; }
-  .music-top .music-disc { width: 26px; height: 26px; }
-  .music-fab { right: 14px; bottom: 14px; padding: 8px 14px 8px 8px; font-size: 13px; }
-}
-
-@media (max-width: 480px) {
-  .top-badges .pill-acc { display: none; }
+  .music-fab { right: 14px; bottom: 14px; padding: 7px 14px 7px 8px; }
+  .music-tip { right: 14px; bottom: 72px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -887,22 +855,6 @@ kbd {
     <div class="top-badges">
       <span class="pill"><span class="pill-dot"></span>模型已内置 · 本地推理</span>
       <span class="pill pill-acc">测试集准确率 <strong>89.70%</strong></span>
-      <!-- 背景音乐：memetygiveyou.mp3 需与本页面放在同一目录 -->
-      <button type="button" class="music-btn music-top" id="musicTop" data-music-toggle aria-label="播放背景音乐" aria-pressed="false" title="点击播放背景音乐">
-        <span class="music-disc" aria-hidden="true">
-          <svg class="music-icon note" width="16" height="16" viewBox="0 0 24 24" fill="none">
-            <path d="M9 17.5V6.2l9-2v11.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-            <ellipse cx="6.6" cy="17.5" rx="2.6" ry="2.1" fill="currentColor"/>
-            <ellipse cx="15.6" cy="15.5" rx="2.6" ry="2.1" fill="currentColor"/>
-          </svg>
-          <svg class="music-icon pause" width="16" height="16" viewBox="0 0 24 24" fill="none">
-            <rect x="6.5" y="5" width="4" height="14" rx="1.4" fill="currentColor"/>
-            <rect x="13.5" y="5" width="4" height="14" rx="1.4" fill="currentColor"/>
-          </svg>
-        </span>
-        <span class="music-label" data-music-label>播放音乐</span>
-        <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i></span>
-      </button>
     </div>
   </header>
 
@@ -1115,9 +1067,9 @@ kbd {
   </main>
 </div>
 
-<!-- 背景音乐：memetygiveyou.mp3 需与本页面放在同一目录；顶部按钮滚出屏幕后，右下角会出现悬浮按钮 -->
+<!-- 背景音乐：memetygiveyou.mp3 需与本页面放在同一目录 -->
 <audio id="bgmAudio" src="memetygiveyou.mp3" loop preload="none"></audio>
-<button type="button" class="music-btn music-fab" id="musicFab" data-music-toggle aria-label="播放背景音乐" aria-pressed="false" title="点击播放背景音乐">
+<button type="button" class="music-fab" id="musicBtn" aria-label="播放背景音乐" aria-pressed="false" title="点击播放音乐">
   <span class="music-disc" aria-hidden="true">
     <svg class="music-icon note" width="16" height="16" viewBox="0 0 24 24" fill="none">
       <path d="M9 17.5V6.2l9-2v11.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1129,8 +1081,7 @@ kbd {
       <rect x="13.5" y="5" width="4" height="14" rx="1.4" fill="currentColor"/>
     </svg>
   </span>
-  <span class="music-label" data-music-label>播放音乐</span>
-  <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span class="music-label" id="musicText">播放音乐</span>
 </button>
 <div class="music-tip" id="musicTip" role="status" aria-live="polite"></div>
 
@@ -1617,10 +1568,8 @@ window.__MODEL_DATA__ = {"format": "lstm-sentiment-v1", "config": {"vocab_size":
 
   // ---------------- 背景音乐 ----------------
   var bgmAudio = document.getElementById("bgmAudio");
-  var musicBtns = document.querySelectorAll("[data-music-toggle]");
-  var musicLabels = document.querySelectorAll("[data-music-label]");
-  var musicTop = document.getElementById("musicTop");
-  var musicFab = document.getElementById("musicFab");
+  var musicBtn = document.getElementById("musicBtn");
+  var musicText = document.getElementById("musicText");
   var musicTip = document.getElementById("musicTip");
   var tipTimer = null;
 
@@ -1632,66 +1581,43 @@ window.__MODEL_DATA__ = {"format": "lstm-sentiment-v1", "config": {"vocab_size":
     tipTimer = setTimeout(function () { musicTip.classList.remove("show"); }, 4200);
   }
 
-  function markMusicError() {
-    for (var i = 0; i < musicBtns.length; i++) musicBtns[i].classList.add("music-error");
-    showMusicTip("没有找到 memetygiveyou.mp3，请确认它和 index.html 放在同一个文件夹里。");
-  }
-
   function syncMusicUI() {
-    if (!bgmAudio) return;
+    if (!bgmAudio || !musicBtn) return;
     var playing = !bgmAudio.paused && !bgmAudio.ended;
-    for (var i = 0; i < musicBtns.length; i++) {
-      var b = musicBtns[i];
-      b.classList.toggle("playing", playing);
-      b.setAttribute("aria-pressed", playing ? "true" : "false");
-      b.setAttribute("aria-label", playing ? "暂停背景音乐" : "播放背景音乐");
-      b.title = playing ? "点击暂停音乐" : "点击播放背景音乐";
-    }
-    for (var j = 0; j < musicLabels.length; j++) {
-      musicLabels[j].textContent = playing ? "暂停音乐" : "播放音乐";
-    }
+    musicBtn.classList.toggle("playing", playing);
+    musicBtn.setAttribute("aria-pressed", playing ? "true" : "false");
+    musicBtn.setAttribute("aria-label", playing ? "暂停背景音乐" : "播放背景音乐");
+    musicBtn.title = playing ? "点击暂停音乐" : "点击播放音乐";
+    if (musicText) musicText.textContent = playing ? "暂停音乐" : "播放音乐";
   }
 
-  function toggleMusic() {
-    if (!bgmAudio) return;
-    if (!bgmAudio.paused && !bgmAudio.ended) {
-      bgmAudio.pause();
-      syncMusicUI();
-      return;
-    }
-    for (var i = 0; i < musicBtns.length; i++) musicBtns[i].classList.remove("music-error");
-    var p = bgmAudio.play();
-    if (p && typeof p.then === "function") {
-      p.then(function () {
-        syncMusicUI();
-      }).catch(function () {
-        syncMusicUI();
-        markMusicError();
-      });
-    } else {
-      syncMusicUI();
-    }
-  }
-
-  if (bgmAudio && musicBtns.length) {
+  if (bgmAudio && musicBtn) {
     bgmAudio.addEventListener("play", syncMusicUI);
     bgmAudio.addEventListener("pause", syncMusicUI);
     bgmAudio.addEventListener("ended", syncMusicUI);
-    bgmAudio.addEventListener("error", markMusicError);
-    for (var m = 0; m < musicBtns.length; m++) {
-      musicBtns[m].addEventListener("click", toggleMusic);
-    }
-    // 顶部按钮滚出视野后，右下角显示悬浮按钮，保证任何时候都能点到
-    if (musicTop && musicFab) {
-      if ("IntersectionObserver" in window) {
-        var musicIO = new IntersectionObserver(function (entries) {
-          musicFab.classList.toggle("is-visible", !entries[0].isIntersecting);
-        }, { threshold: 0 });
-        musicIO.observe(musicTop);
-      } else {
-        musicFab.classList.add("is-visible");
+    bgmAudio.addEventListener("error", function () {
+      musicBtn.classList.add("music-error");
+      showMusicTip("没有找到 memetygiveyou.mp3，请确认它和 index.html 放在同一个文件夹里。");
+    });
+    musicBtn.addEventListener("click", function () {
+      if (!bgmAudio.paused && !bgmAudio.ended) {
+        bgmAudio.pause();
+        syncMusicUI();
+        return;
       }
-    }
+      musicBtn.classList.remove("music-error");
+      var p = bgmAudio.play();
+      if (p && typeof p.then === "function") {
+        p.then(function () {
+          syncMusicUI();
+        }).catch(function () {
+          syncMusicUI();
+          showMusicTip("没有找到 memetygiveyou.mp3，请确认它和 index.html 放在同一个文件夹里。");
+        });
+      } else {
+        syncMusicUI();
+      }
+    });
   }
 
   // 初始化
